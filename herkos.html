@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#06080F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>HERKOS — Sovereign Secure Mobile Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800;900&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#06080F; --bg2:#0B111C; --card:#121A2B; --card2:#0E1522; --line:rgba(139,92,246,.16);
+  --ink:#E8EEF9; --muted:#8B98B4; --dim:#5C6880;
+  --violet:#8B5CF6; --indigo:#4F46E5; --cyan:#22D3EE; --mint:#5FFFC2; --amber:#FFB23A; --red:#FF6B7A;
+  --r:16px; --ease:cubic-bezier(.22,1,.36,1);
+  --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
+  --tab:66px; --side:238px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:'Manrope',system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;line-height:1.55;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;border:none;background:none;color:inherit;cursor:pointer}
+::selection{background:var(--violet);color:#fff}
+h1,h2,h3,.dsp{font-family:'Unbounded',sans-serif;letter-spacing:-.02em;line-height:1.1}
+.mono{font-family:'JetBrains Mono',monospace}
+
+.glow{position:fixed;inset:0;z-index:0;pointer-events:none;background:
+  radial-gradient(62% 40% at 82% 4%,rgba(139,92,246,.16),transparent 62%),
+  radial-gradient(66% 44% at 6% 92%,rgba(34,211,238,.10),transparent 62%),
+  radial-gradient(58% 38% at 52% 46%,rgba(79,70,229,.09),transparent 62%)}
+.grid-bg{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;
+  background-image:linear-gradient(rgba(139,92,246,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(139,92,246,.05) 1px,transparent 1px);
+  background-size:56px 56px;-webkit-mask-image:radial-gradient(ellipse at 50% 26%,#000 22%,transparent 78%);
+  mask-image:radial-gradient(ellipse at 50% 26%,#000 22%,transparent 78%)}
+
+/* ---------- chrome ---------- */
+.topbar{position:fixed;top:0;left:0;right:0;z-index:70;height:calc(54px + var(--sat));
+  padding:var(--sat) 16px 0;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:rgba(6,8,15,.82);backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);
+  border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:9px;font-family:'Unbounded';font-weight:900;font-size:16px;letter-spacing:.02em}
+.brand i{width:9px;height:9px;border-radius:2px;background:var(--violet);box-shadow:0 0 12px var(--violet);display:block}
+.brand .b2{color:var(--violet)}
+.tbar-r{display:flex;align-items:center;gap:8px}
+.lang{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.lang button{padding:5px 9px;font-size:11px;font-weight:800;color:var(--muted);transition:.18s}
+.lang button.on{background:var(--violet);color:#fff}
+.conf{font-size:9.5px;letter-spacing:.14em;color:var(--dim);font-weight:700}
+
+.side{position:fixed;top:calc(54px + var(--sat));bottom:0;left:0;width:var(--side);z-index:60;
+  border-right:1px solid var(--line);background:rgba(9,12,22,.6);padding:16px 12px;display:none;flex-direction:column;gap:4px}
+.side button{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:11px;text-align:left;
+  color:var(--muted);font-weight:700;font-size:13.5px;transition:.18s}
+.side button:hover{background:rgba(139,92,246,.08);color:var(--ink)}
+.side button.on{background:rgba(139,92,246,.16);color:#fff}
+.side button .n{font-family:'JetBrains Mono';font-size:10px;color:var(--violet);width:16px}
+.sidefoot{margin-top:auto;font-size:10px;color:var(--dim);line-height:1.5;padding:12px 13px;border-top:1px solid var(--line)}
+
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:70;height:calc(var(--tab) + var(--sab));
+  padding-bottom:var(--sab);display:flex;background:rgba(6,8,15,.9);backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);border-top:1px solid var(--line)}
+.tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  color:var(--dim);font-size:9.5px;font-weight:800;transition:.16s;padding-top:6px}
+.tabbar button svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tabbar button.on{color:var(--violet)}
+
+.wrap{position:relative;z-index:2;padding:calc(66px + var(--sat)) 16px calc(var(--tab) + var(--sab) + 28px)}
+.screen{display:none;animation:fade .38s var(--ease)}
+.screen.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+
+/* ---------- primitives ---------- */
+.kick{font-family:'JetBrains Mono';font-size:10px;letter-spacing:.18em;color:var(--violet);font-weight:700;text-transform:uppercase;margin-bottom:9px}
+h1.big{font-size:clamp(27px,7.4vw,50px);font-weight:900;margin-bottom:12px}
+h2.sec{font-size:clamp(20px,4.6vw,30px);font-weight:800;margin-bottom:8px}
+.lead{color:var(--muted);font-size:clamp(13.5px,3.4vw,16px);max-width:74ch;margin-bottom:20px}
+.sub{color:var(--muted);font-size:13px;max-width:70ch;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.card.tint{background:linear-gradient(160deg,rgba(139,92,246,.13),rgba(18,26,43,.9))}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:1fr}
+.g3{grid-template-columns:1fr}
+.g4{grid-template-columns:repeat(2,1fr)}
+.sect{margin:34px 0}
+.stat{padding:14px}
+.stat .v{font-family:'Unbounded';font-weight:900;font-size:clamp(21px,5.6vw,30px);color:var(--violet);line-height:1}
+.stat .l{font-size:11px;color:var(--muted);margin-top:6px;font-weight:600}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);
+  font-family:'JetBrains Mono';font-size:10px;font-weight:700;letter-spacing:.06em;color:var(--muted)}
+.pill b{color:var(--mint)}
+.tag{font-family:'JetBrains Mono';font-size:9.5px;letter-spacing:.12em;font-weight:700;text-transform:uppercase}
+.hr{height:1px;background:var(--line);margin:26px 0;border:0}
+.note{border-left:3px solid var(--amber);background:rgba(255,178,58,.07);padding:12px 14px;border-radius:0 12px 12px 0;font-size:12.5px;color:var(--ink)}
+.note b{color:var(--amber);font-family:'JetBrains Mono';font-size:10px;letter-spacing:.1em;display:block;margin-bottom:4px}
+.note.ok{border-color:var(--mint);background:rgba(95,255,194,.07)}
+.note.ok b{color:var(--mint)}
+
+/* ---------- phone mockup ---------- */
+.phonewrap{display:flex;flex-direction:column;align-items:center;gap:14px}
+.phone{width:min(300px,84vw);aspect-ratio:9/19.5;border-radius:34px;background:#05070C;
+  border:2px solid #232E45;box-shadow:0 0 0 6px #0A0F1A,0 26px 60px rgba(0,0,0,.7),0 0 46px rgba(139,92,246,.14);
+  position:relative;overflow:hidden;flex:none}
+.notch{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:74px;height:16px;background:#05070C;border-radius:10px;z-index:9}
+.pscreen{position:absolute;inset:8px;border-radius:27px;overflow:hidden;background:linear-gradient(165deg,#1A1030,#0A0D18 55%,#0B1220)}
+.pstat{height:26px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-family:'JetBrains Mono';font-size:9px;color:#cfd8ea;padding-top:8px}
+.pstat .r{display:flex;gap:5px;align-items:center}
+.pbody{position:absolute;top:34px;left:0;right:0;bottom:0;padding:10px 12px;overflow:hidden}
+.pv{display:none;animation:pfade .32s var(--ease);height:100%}
+.pv.on{display:block}
+@keyframes pfade{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
+.ptitle{font-family:'Unbounded';font-weight:800;font-size:13px;margin-bottom:3px}
+.psub{font-size:9.5px;color:#8B98B4;margin-bottom:10px;line-height:1.45}
+.applist{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.app{display:flex;flex-direction:column;align-items:center;gap:4px}
+.app .ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-family:'Unbounded';font-weight:900;font-size:14px;color:#fff}
+.app .nm{font-size:7.6px;color:#c3cde0;text-align:center;line-height:1.15}
+.chatline{display:flex;gap:6px;margin-bottom:7px}
+.bub{max-width:74%;padding:7px 9px;border-radius:11px;font-size:9.4px;line-height:1.4;background:#182238;color:#dbe4f5}
+.bub.me{margin-left:auto;background:linear-gradient(135deg,var(--violet),var(--indigo));color:#fff}
+.e2e{display:flex;align-items:center;gap:5px;font-size:8.2px;color:var(--mint);margin-bottom:8px;font-family:'JetBrains Mono'}
+.dot{width:5px;height:5px;border-radius:50%;background:var(--mint);box-shadow:0 0 8px var(--mint);flex:none}
+.dot.a{background:var(--amber);box-shadow:0 0 8px var(--amber)}
+.dot.r{background:var(--red);box-shadow:0 0 8px var(--red)}
+.dot.c{background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+.callface{display:grid;place-items:center;height:64%;gap:9px;text-align:center}
+.avat{width:66px;height:66px;border-radius:50%;background:linear-gradient(140deg,var(--violet),var(--cyan));display:grid;place-items:center;
+  font-family:'Unbounded';font-weight:900;font-size:23px;color:#fff}
+.wave{display:flex;gap:2.5px;align-items:flex-end;height:22px}
+.wave i{width:2.5px;background:var(--cyan);border-radius:2px;animation:w .9s ease-in-out infinite;display:block}
+@keyframes w{0%,100%{height:5px;opacity:.45}50%{height:20px;opacity:1}}
+.prow{display:flex;justify-content:space-between;align-items:center;padding:8px 9px;border-radius:9px;background:#111A2C;margin-bottom:6px}
+.prow .k{font-size:9.2px;color:#c3cde0}
+.prow .v{font-family:'JetBrains Mono';font-size:8.6px;font-weight:700}
+.sw{width:30px;height:17px;border-radius:999px;background:#26324B;position:relative;flex:none}
+.sw.on{background:var(--mint)}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#fff;transition:.22s var(--ease)}
+.sw.on::after{left:15px}
+.lock{display:grid;place-items:center;height:100%;gap:11px;text-align:center}
+.lockic{width:52px;height:52px;border-radius:16px;background:rgba(139,92,246,.16);border:1px solid var(--violet);display:grid;place-items:center;font-size:23px}
+.pchips{display:flex;gap:7px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none;max-width:100%}
+.pchips::-webkit-scrollbar{display:none}
+.pchip{flex:none;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card2);
+  font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap;transition:.18s}
+.pchip.on{background:var(--violet);border-color:var(--violet);color:#fff}
+.pexp{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:14px;width:min(420px,100%)}
+.pexp h4{font-family:'Unbounded';font-size:14px;font-weight:800;margin-bottom:6px}
+.pexp p{font-size:12.5px;color:var(--muted)}
+.pexp .lay{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}
+
+/* ---------- architecture ---------- */
+.tier{margin-bottom:8px}
+.tierhd{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+.tierhd .bad{font-family:'JetBrains Mono';font-size:9.5px;font-weight:700;letter-spacing:.1em;padding:4px 9px;border-radius:7px;color:#fff}
+.tierhd .cap{font-size:11px;color:var(--dim)}
+.nodes{display:grid;gap:8px;grid-template-columns:repeat(2,1fr)}
+.node{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px;cursor:pointer;transition:.2s var(--ease);text-align:left;width:100%}
+.node:hover{border-color:var(--violet);transform:translateY(-2px)}
+.node.sel{border-color:var(--violet);background:rgba(139,92,246,.12)}
+.node .nt{font-weight:800;font-size:12px;margin-bottom:3px}
+.node .nd{font-size:10px;color:var(--muted);line-height:1.4}
+.flow{height:26px;display:grid;place-items:center;position:relative}
+.flow .ln{width:2px;height:100%;background:linear-gradient(180deg,transparent,var(--violet),transparent);opacity:.5}
+.flow .pk{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan);animation:fall 2.1s linear infinite}
+@keyframes fall{from{transform:translateY(-13px);opacity:0}20%{opacity:1}80%{opacity:1}to{transform:translateY(13px);opacity:0}}
+.sitegrid{display:grid;gap:8px;grid-template-columns:1fr}
+.site{border:1px solid var(--line);border-radius:14px;padding:12px;background:rgba(36,27,69,.34)}
+.site h5{font-family:'JetBrains Mono';font-size:10px;letter-spacing:.08em;color:var(--cyan);margin-bottom:9px;font-weight:700}
+.svcs{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.svc{background:var(--card2);border-radius:9px;padding:7px 8px;font-size:9.6px;color:#c3cde0;text-align:center}
+.detail{margin-top:12px;border:1px solid var(--violet);border-radius:14px;padding:15px;background:rgba(139,92,246,.09)}
+.detail h4{font-family:'Unbounded';font-size:15px;font-weight:800;margin-bottom:7px}
+.detail p{font-size:13px;color:var(--muted);margin-bottom:9px}
+.detail ul{list-style:none;display:grid;gap:6px}
+.detail li{font-size:12px;color:var(--ink);padding-left:15px;position:relative}
+.detail li::before{content:"";position:absolute;left:0;top:7px;width:5px;height:5px;border-radius:1px;background:var(--violet)}
+
+/* ---------- scenarios ---------- */
+.scwrap{display:grid;gap:12px}
+.scchips{display:flex;gap:7px;overflow-x:auto;padding-bottom:7px;scrollbar-width:none}
+.scchips::-webkit-scrollbar{display:none}
+.steps{display:grid;gap:8px;margin-top:12px}
+.step{display:flex;gap:11px;padding:11px;border-radius:12px;background:var(--card2);border:1px solid transparent;transition:.25s var(--ease);opacity:.42}
+.step.on{opacity:1;border-color:var(--violet);background:rgba(139,92,246,.1)}
+.step .sn{width:23px;height:23px;border-radius:7px;background:var(--violet);color:#fff;display:grid;place-items:center;
+  font-family:'JetBrains Mono';font-size:10.5px;font-weight:700;flex:none}
+.step .stx b{display:block;font-size:12.5px;font-weight:800;margin-bottom:2px}
+.step .stx span{font-size:11.5px;color:var(--muted);line-height:1.45}
+.playbar{display:flex;gap:8px;align-items:center;margin-top:11px}
+.btn{padding:9px 15px;border-radius:10px;background:var(--violet);color:#fff;font-weight:800;font-size:12.5px;transition:.18s}
+.btn:hover{filter:brightness(1.12)}
+.btn.gh{background:transparent;border:1px solid var(--line);color:var(--muted)}
+
+/* ---------- layers accordion ---------- */
+.lay{display:grid;gap:7px}
+.lrow{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card2)}
+.lhd{display:flex;align-items:center;gap:10px;padding:12px;cursor:pointer;width:100%;text-align:left}
+.lhd .lb{font-family:'JetBrains Mono';font-size:9.5px;font-weight:700;padding:4px 8px;border-radius:6px;color:#fff;flex:none}
+.lhd .lt{font-weight:800;font-size:12.5px;flex:1}
+.lhd .ar{color:var(--dim);transition:.24s;font-size:13px}
+.lrow.op .ar{transform:rotate(180deg)}
+.lbd{max-height:0;overflow:hidden;transition:max-height .34s var(--ease)}
+.lbd .in{padding:0 12px 13px 12px;font-size:12px;color:var(--muted);line-height:1.55}
+.lbd .pf{margin-top:8px;font-size:11px;color:var(--mint);font-family:'JetBrains Mono'}
+
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl td{padding:9px 7px;border-bottom:1px solid var(--line);color:var(--muted)}
+.tbl td:first-child{color:var(--ink);font-weight:600}
+.tbl td:last-child{text-align:right;font-family:'JetBrains Mono';font-size:11px;color:var(--mint);white-space:nowrap}
+.tbl tr:last-child td{border-bottom:0}
+
+@media(min-width:760px){
+  .g2{grid-template-columns:repeat(2,1fr)}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  .nodes{grid-template-columns:repeat(3,1fr)}
+  .sitegrid{grid-template-columns:1fr 1fr}
+  .phonewrap{flex-direction:row;align-items:flex-start;justify-content:center;gap:26px}
+}
+@media(min-width:1024px){
+  .tabbar{display:none}
+  .side{display:flex}
+  .wrap{margin-left:var(--side);padding:calc(78px + var(--sat)) 34px 60px;max-width:1240px}
+  .topbar{padding-left:22px;padding-right:26px}
+  .nodes{grid-template-columns:repeat(5,1fr)}
+  .svcs{grid-template-columns:repeat(3,1fr)}
+}
+</style>
+</head>
+<body>
+<div class="glow"></div><div class="grid-bg"></div>
+
+<header class="topbar">
+  <div class="brand"><i></i>HER<span class="b2">KOS</span></div>
+  <div class="tbar-r">
+    <span class="conf" id="confLbl">КОНФИДЕНЦИАЛЬНО</span>
+    <div class="lang"><button data-l="ru" class="on">RU</button><button data-l="en">EN</button></div>
+  </div>
+</header>
+
+<nav class="side" id="sideNav"></nav>
+
+<main class="wrap">
+  <section class="screen on" id="s-over"></section>
+  <section class="screen" id="s-dev"></section>
+  <section class="screen" id="s-arch"></section>
+  <section class="screen" id="s-flow"></section>
+  <section class="screen" id="s-sec"></section>
+  <section class="screen" id="s-econ"></section>
+</main>
+
+<nav class="tabbar" id="tabBar"></nav>
+
+<script>
+/* =======================================================================
+   CONTENT — every string is {ru, en}
+   ======================================================================= */
+const T = (o)=> o[LANG] ?? o.ru;
+let LANG = 'ru';
+
+const NAV = [
+  {id:'s-over', ru:'Обзор',        en:'Overview',   icon:'M3 12h18M3 6h18M3 18h18'},
+  {id:'s-dev',  ru:'Устройство',   en:'Device',     icon:'M7 2h10v20H7zM11 18h2'},
+  {id:'s-arch', ru:'Схема',        en:'Blueprint',  icon:'M4 4h6v6H4zM14 14h6v6h-6zM10 7h4v0M7 10v4'},
+  {id:'s-flow', ru:'Сценарии',     en:'Scenarios',  icon:'M5 12h14M13 6l6 6-6 6'},
+  {id:'s-sec',  ru:'Защита',       en:'Security',   icon:'M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z'},
+  {id:'s-econ', ru:'Экономика',    en:'Economics',  icon:'M4 19V5M4 19h16M8 15v-4M12 15V8M16 15v-6'}
+];
+
+/* ---------- device screens ---------- */
+const PHONE = [
+  {k:'lock', ru:'Блокировка', en:'Lock',
+   h:{ru:'Экран блокировки',en:'Lock screen'},
+   p:{ru:'Данные на телефоне зашифрованы fscrypt v2. Потерянный телефон — это потерянное железо, а не потерянные данные: стирание выполняется удалением ключа, а не перезаписью файлов.',
+      en:'On-device data is encrypted with fscrypt v2. A lost handset is lost hardware, not lost data: wiping means deleting the key, not overwriting files.'},
+   lay:['fscrypt v2','FIDO2','Lomiri']},
+  {k:'home', ru:'Рабочий стол', en:'Home',
+   h:{ru:'Рабочий стол Lomiri',en:'Lomiri home'},
+   p:{ru:'Ubuntu Touch 24.04. У каждого приложения свой профиль AppArmor. Ставится только то, что подписано нами и лежит в нашем приватном каталоге.',
+      en:'Ubuntu Touch 24.04. Every app carries its own AppArmor profile. Only what we signed, from our private store, can be installed.'},
+   lay:['Ubuntu Touch 24.04','AppArmor','click / OpenStore']},
+  {k:'el', ru:'Element', en:'Element',
+   h:{ru:'Element — чат и файлы',en:'Element — chat and files'},
+   p:{ru:'Matrix со сквозным шифрованием. Сервер Synapse стоит на вашей площадке и передаёт трафик, но прочитать его не может. Тот же протокол выбрали Бундесвер, Франция и NATO ACT.',
+      en:'Matrix with end-to-end encryption. The Synapse server sits on your site and relays traffic it cannot read. The same protocol chosen by the Bundeswehr, France and NATO ACT.'},
+   lay:['Matrix / Synapse','E2EE','MLS']},
+  {k:'call', ru:'Звонок', en:'Call',
+   h:{ru:'Element Call на LiveKit',en:'Element Call on LiveKit'},
+   p:{ru:'Групповой голос и видео со сквозным шифрованием. Медиа идёт через SFU на вашей площадке — внутри туннеля VLESS-Reality, поэтому у оператора это просто TLS-трафик.',
+      en:'Group voice and video, end-to-end encrypted. Media crosses an SFU on your site, inside the VLESS-Reality tunnel, so to the operator it is just TLS.'},
+   lay:['LiveKit SFU','E2EE','VLESS-Reality']},
+  {k:'delta', ru:'Delta Chat', en:'Delta Chat',
+   h:{ru:'Аварийный канал',en:'Fallback channel'},
+   p:{ru:'Работает вообще без нашей инфраструктуры: PGP поверх обычной почты, скрытые заголовки, несколько путей доставки. Если обе площадки недоступны — этот канал живёт.',
+      en:'Works with none of our infrastructure: PGP over ordinary email, header protection, several delivery paths. If both sites are down, this channel survives.'},
+   lay:['PGP / IMAP','serverless','RFC 9788']},
+  {k:'apps', ru:'Приложения', en:'Apps',
+   h:{ru:'Waydroid — обычные приложения',en:'Waydroid — everyday apps'},
+   p:{ru:'Android-приложения в LXC-контейнере на образе LineageOS: такси, банк, мессенджер. Без сервисов Google, из F-Droid и Aurora. Контейнер не видит рабочую зону.',
+      en:'Android apps in an LXC container on a LineageOS image: ride-hailing, banking, messaging. No Google services; F-Droid and Aurora. The container cannot see the work zone.'},
+   lay:['Waydroid','LXC','LineageOS']},
+  {k:'vpn', ru:'Транспорт', en:'Transport',
+   h:{ru:'Три транспорта, два туннеля',en:'Three transports, two tunnels'},
+   p:{ru:'Телефон держит туннели к обеим площадкам одновременно. Основной канал VLESS-Reality на 443 порту выглядит как обычный HTTPS. Если DPI его режет — AmneziaWG, затем wstunnel.',
+      en:'The handset holds tunnels to both sites at once. The primary VLESS-Reality channel on port 443 looks like ordinary HTTPS. If DPI blocks it: AmneziaWG, then wstunnel.'},
+   lay:['VLESS-Reality','AmneziaWG','wstunnel']},
+  {k:'sec', ru:'Состояние', en:'Posture',
+   h:{ru:'Состояние устройства',en:'Device posture'},
+   p:{ru:'Fleet и osquery снимают состояние железа и ПО, ansible-pull приносит конфигурацию по таймеру. Телефон приходит сам — наружу открывать нечего.',
+      en:'Fleet and osquery report hardware and software state; ansible-pull fetches configuration on a timer. The handset comes to us — nothing is exposed inbound.'},
+   lay:['Fleet + osquery','ansible-pull','system-image OTA']}
+];
+
+/* ---------- architecture ---------- */
+const ARCH = {
+  tiers:[
+    {t:{ru:'УСТРОЙСТВА',en:'DEVICES'}, c:{ru:'150 шт.',en:'150 units'}, col:'var(--violet)', nodes:[
+      {t:'Ubuntu Touch 24.04', d:{ru:'корень только для чтения, fscrypt v2',en:'read-only root, fscrypt v2'},
+       long:{ru:'Открытая ОС без сервисов Google и телеметрии вендора. Корень смонтирован только для чтения — всё изменяемое живёт в /userdata. Это значит, что настройку нельзя закрепить вручную: единственный способ — собрать её в образ.',
+             en:'An open OS with no Google services and no vendor telemetry. Root is mounted read-only; everything writable lives in /userdata. Which means a setting cannot be made to stick by hand: the only way is to build it into the image.'},
+       li:{ru:['Ядру нужны overlayfs и полный набор cgroups','Проверяется в первую неделю пилота','Образ собираем и подписываем мы'],
+           en:['The kernel needs overlayfs and a full cgroups set','Verified in the first week of the pilot','We build and sign the image']}},
+      {t:'Waydroid (LXC)', d:{ru:'такси · банк · мессенджер',en:'ride-hailing · banking · messaging'},
+       long:{ru:'Android-приложения в системном контейнере LXC на образе LineageOS. Google-сервисов нет, каталоги — F-Droid и Aurora. Контейнер изолирован от рабочей зоны и может быть остановлен политикой.',
+             en:'Android apps in an LXC system container on a LineageOS image. No Google services; F-Droid and Aurora as stores. The container is isolated from the work zone and can be stopped by policy.'},
+       li:{ru:['Совместимость приложений проверяется на пилоте','Waydroid заметно расходует батарею — останавливаем, когда не нужен'],
+           en:['App compatibility is verified during the pilot','Waydroid draws noticeable battery — it is stopped when unused']}},
+      {t:'snap + Docker', d:{ru:'наши агенты на устройстве',en:'our agents on the device'},
+       long:{ru:'С версии 24.04-1.2 Docker ставится штатным snap в confined-режиме, без devmode. Так на телефон приезжают агент управления и локальные сервисы.',
+             en:'Since 24.04-1.2 Docker installs as a normal confined snap, no devmode. This is how the management agent and local services reach the handset.'},
+       li:{ru:['snap install docker — confined','PR canonical/docker-snap #329','Требует overlayfs в ядре'],
+           en:['snap install docker — confined','PR canonical/docker-snap #329','Requires overlayfs in the kernel']}},
+      {t:'Element · SIP · Delta', d:{ru:'голос, чат, файлы',en:'voice, chat, files'},
+       long:{ru:'Три независимых канала связи. Element для повседневной работы, SIP для телефонии и выхода в сети общего пользования, Delta Chat как аварийный канал без нашей инфраструктуры.',
+             en:'Three independent channels. Element for daily work, SIP for telephony and public-network breakout, Delta Chat as a fallback that needs none of our infrastructure.'},
+       li:{ru:['Клиенты входят в образ ОС','Обновляются вместе с ним'],
+           en:['Clients ship inside the OS image','They update along with it']}},
+      {t:'WireGuard / VLESS', d:{ru:'два туннеля одновременно',en:'two tunnels at once'},
+       long:{ru:'Профиль ложится в /etc/NetworkManager/system-connections — это постоянный изменяемый путь, поэтому настройка переживает обновление ОС.',
+             en:'The profile lands in /etc/NetworkManager/system-connections, a persistent writable path, so the setting survives an OS update.'},
+       li:{ru:['Переключение автоматическое','Пользователь ничего не делает'],
+           en:['Failover is automatic','The user does nothing']}}
+    ]},
+    {t:{ru:'ТРАНСПОРТ',en:'TRANSPORT'}, c:{ru:'стойкий к DPI',en:'DPI-resistant'}, col:'var(--indigo)', nodes:[
+      {t:'VLESS-Reality :443', d:{ru:'основной · выглядит как HTTPS',en:'primary · looks like HTTPS'},
+       long:{ru:'Стеганографический TLS: для внешнего наблюдателя, включая DPI государственного уровня, соединение неотличимо от обращения к обычному сайту.',
+             en:'Steganographic TLS: to any external observer, including state-grade DPI, the connection is indistinguishable from an ordinary website visit.'},
+       li:{ru:['Порт 443, настоящий TLS-отпечаток','Нет характерной сигнатуры протокола'],
+           en:['Port 443, a genuine TLS fingerprint','No distinctive protocol signature']}},
+      {t:'AmneziaWG', d:{ru:'резерв · обфусцированный WireGuard',en:'fallback · obfuscated WireGuard'},
+       long:{ru:'Обфусцированный WireGuard на случай, когда основной канал деградировал. Обычный WireGuard и OpenVPN не используются вовсе — их сигнатура режется DPI.',
+             en:'Obfuscated WireGuard for when the primary channel degrades. Plain WireGuard and OpenVPN are never used — their signature is cut by DPI.'},
+       li:{ru:['Включается автоматически','Второй рубеж, не основной'],
+           en:['Engages automatically','A second line, not the primary']}},
+      {t:'wstunnel / TCP-443', d:{ru:'третий рубеж',en:'third line'},
+       long:{ru:'Последний рубеж: трафик заворачивается в WebSocket поверх TCP 443. Медленнее, но проходит там, где закрыто почти всё.',
+             en:'The last line: traffic is wrapped in WebSocket over TCP 443. Slower, but it gets through where almost everything else is blocked.'},
+       li:{ru:['Работает через корпоративные прокси','Заметно медленнее — только как запас'],
+           en:['Works through corporate proxies','Noticeably slower — a reserve only']}}
+    ]}
+  ],
+  sites:[
+    {n:{ru:'ПЛОЩАДКА А · НАЦИОНАЛЬНЫЙ ОПЕРАТОР',en:'SITE A · NATIONAL OPERATOR'},
+     s:['Matrix Synapse','LiveKit SFU','Asterisk + PSTN','PostgreSQL HA','Edge VLESS / AWG','AI: vLLM']},
+    {n:{ru:'ПЛОЩАДКА Б · НЕЗАВИСИМЫЙ ОПЕРАТОР',en:'SITE B · INDEPENDENT OPERATOR'},
+     s:['Matrix Synapse','LiveKit SFU','Asterisk + PSTN','PostgreSQL HA','Edge VLESS / AWG','AI: vLLM']}
+  ],
+  mgmt:{t:{ru:'УПРАВЛЕНИЕ И НАБЛЮДАЕМОСТЬ',en:'MANAGEMENT AND OBSERVABILITY'}, col:'var(--cyan)', nodes:[
+      {t:{ru:'Свой system-image',en:'Own system-image'}, d:{ru:'OTA-сервер + GPG',en:'OTA server + GPG'},
+       long:{ru:'Главный контур управления. Корень телефона только для чтения, поэтому образ ОС — единственный способ закрепить настройку навсегда. Свои GPG-ключи, свой канал, поэтапная раскатка по проценту устройств.',
+             en:'The main management loop. The handset root is read-only, so the OS image is the only way to make a setting permanent. Our own GPG keys, our own channel, phased rollout by percentage of devices.'},
+       li:{ru:['Подпись проверяется в recovery, до загрузки','Откат — переключением канала','Версия ОС на всех 150 устройствах известна'],
+           en:['Signature verified in recovery, before boot','Rollback by switching channel','The OS version across all 150 devices is known']}},
+      {t:'Fleet + osquery', d:{ru:'инвентарь и скрипты',en:'inventory and scripts'},
+       long:{ru:'Официальная поддержка Linux arm64 с Fleet 4.55, osquery 5.23.1 собирается под aarch64. Инвентарь железа и ПО, политики, живые запросы, запуск скриптов.',
+             en:'Official Linux arm64 support since Fleet 4.55; osquery 5.23.1 builds for aarch64. Hardware and software inventory, policies, live queries, script execution.'},
+       li:{ru:['Протокола MDM в Linux не существует — это пишет сам Fleet','Ядро под лицензией MIT'],
+           en:['There is no MDM protocol on Linux — Fleet says so itself','MIT-licensed core']}},
+      {t:'Git + ansible-pull', d:{ru:'конфигурация по таймеру',en:'configuration on a timer'},
+       long:{ru:'Телефон сам приходит за конфигурацией: --only-if-changed и --verify-commit с GPG-проверкой коммита. Push через SSH на роуминге между Wi-Fi и сотовой сетью не работает в принципе.',
+             en:'The handset fetches its own configuration: --only-if-changed and --verify-commit with GPG verification. Pushing over SSH to a device roaming between Wi-Fi and cellular cannot work at all.'},
+       li:{ru:['Наружу открывать нечего','Изменение проходит через Git, а не через SSH'],
+           en:['Nothing is exposed inbound','Change goes through Git, not SSH']}},
+      {t:'Keycloak · step-ca', d:{ru:'FIDO2 и сертификаты',en:'FIDO2 and certificates'},
+       long:{ru:'Личность человека и устройства — на аппаратном ключе. step-ca как внутренний удостоверяющий центр, сертификаты выдаются и отзываются автоматически.',
+             en:'Human and device identity on a hardware key. step-ca as the internal CA; certificates are issued and revoked automatically.'},
+       li:{ru:['Срок жизни сертификата — часы, не годы','Пароли как единственный фактор не используются'],
+           en:['Certificate lifetime is hours, not years','Passwords are never a sole factor']}},
+      {t:'AI · 4 модели', d:{ru:'триаж и реагирование',en:'triage and response'},
+       long:{ru:'Две модели пишут разбор события, две независимо проверяют. Аудитор всегда другого вендора, чем автор. Автоматически применяется только действие из белого списка.',
+             en:'Two models write the incident analysis, two verify it independently. The auditor is always a different vendor from the author. Only whitelisted actions execute automatically.'},
+       li:{ru:['deepseek · llama · gemma · kimi','Аудитор не может обнулить отчёт: предел 40%','Каждый вызов в журнале: модель, токены, цена'],
+           en:['deepseek · llama · gemma · kimi','The auditor cannot empty a report: a 40% ceiling','Every call logged: model, tokens, cost']}}
+  ]}
+};
+
+/* ---------- scenarios ---------- */
+const SCEN = [
+  {k:'call', n:{ru:'Защищённый звонок',en:'Secure call'}, ph:'call',
+   d:{ru:'Обычный рабочий разговор между двумя телефонами парка.',en:'An everyday work call between two handsets in the fleet.'},
+   st:[
+    {b:{ru:'Пользователь нажимает вызов в Element',en:'The user taps call in Element'},
+     s:{ru:'Ничего похожего на сотовый звонок не происходит: это данные, а не голосовой канал оператора.',en:'Nothing resembling a cellular call happens: this is data, not the operator voice channel.'}},
+    {b:{ru:'Ключи согласуются между устройствами',en:'Keys are negotiated between devices'},
+     s:{ru:'Сквозное шифрование Element Call. Сервер их не видит и никогда не получает.',en:'Element Call end-to-end encryption. The server never sees or receives them.'}},
+    {b:{ru:'Медиа идёт через SFU на вашей площадке',en:'Media crosses an SFU on your site'},
+     s:{ru:'LiveKit пересылает пакеты, не расшифровывая их. Трафик не покидает страну.',en:'LiveKit forwards packets without decrypting them. Traffic never leaves the country.'}},
+    {b:{ru:'Всё это внутри VLESS-Reality',en:'All of it inside VLESS-Reality'},
+     s:{ru:'Для оператора и для DPI это обычное TLS-соединение с сайтом на 443 порту.',en:'To the operator and to DPI this is an ordinary TLS session to a site on port 443.'}},
+    {b:{ru:'Перехват на SS7 даёт шифротекст',en:'SS7 interception yields ciphertext'},
+     s:{ru:'Даже полный доступ к межоператорской сигнализации не даёт содержания разговора.',en:'Even full access to interconnect signalling yields no call content.'}}
+   ]},
+  {k:'dpi', n:{ru:'DPI режет канал',en:'DPI blocks the channel'}, ph:'vpn',
+   d:{ru:'Оператор или государственный DPI начал резать основной транспорт.',en:'The operator or a state DPI starts cutting the primary transport.'},
+   st:[
+    {b:{ru:'Основной канал деградировал',en:'The primary channel degrades'},
+     s:{ru:'VLESS-Reality теряет пакеты или рвётся. Клиент фиксирует это за секунды.',en:'VLESS-Reality drops packets or breaks. The client detects it within seconds.'}},
+    {b:{ru:'Автоматически включается AmneziaWG',en:'AmneziaWG engages automatically'},
+     s:{ru:'Обфусцированный WireGuard. Пользователь ничего не замечает и ничего не нажимает.',en:'Obfuscated WireGuard. The user notices nothing and taps nothing.'}},
+    {b:{ru:'Если закрыто и это — wstunnel на TCP 443',en:'If that is blocked too — wstunnel on TCP 443'},
+     s:{ru:'WebSocket поверх обычного TCP. Медленнее, но проходит почти везде.',en:'WebSocket over plain TCP. Slower, but it gets through almost anywhere.'}},
+    {b:{ru:'Событие уходит в наблюдаемость',en:'The event goes to observability'},
+     s:{ru:'Wazuh фиксирует смену транспорта. Если это массово — AI поднимает инцидент.',en:'Wazuh records the transport change. If it is widespread, AI raises an incident.'}}
+   ]},
+  {k:'imsi', n:{ru:'Ложная базовая станция',en:'False base station'}, ph:'sec',
+   d:{ru:'Рядом с устройством появился перехватчик IMSI.',en:'An IMSI catcher appears near the device.'},
+   st:[
+    {b:{ru:'Телефон внезапно падает с LTE на 2G',en:'The handset suddenly drops from LTE to 2G'},
+     s:{ru:'Классический признак: атакующий глушит LTE, чтобы увести устройство туда, где нет взаимной аутентификации.',en:'The classic tell: the attacker jams LTE to pull the device down to where there is no mutual authentication.'}},
+    {b:{ru:'Детектор видит откат технологии',en:'The detector sees the downgrade'},
+     s:{ru:'Через oFono NetworkMonitor читаются смена соты без движения, чужой PLMN, аномальный уровень сигнала.',en:'Through oFono NetworkMonitor: cell change without movement, foreign PLMN, implausible signal level.'}},
+    {b:{ru:'Событие уходит в Wazuh',en:'The event goes to Wazuh'},
+     s:{ru:'Тем же путём, что и всё остальное. AI сопоставляет с другими устройствами в этом районе.',en:'By the same route as everything else. AI correlates it with other devices in the area.'}},
+    {b:{ru:'Действие из белого списка',en:'A whitelisted action'},
+     s:{ru:'Автоматически: изоляция устройства, обрыв сессий. Всё, что вне списка, уходит человеку.',en:'Automatically: isolate the device, drop sessions. Anything outside the list goes to a human.'}},
+    {b:{ru:'Граница честности',en:'The limit of the claim'},
+     s:{ru:'Это раннее предупреждение, а не гарантия: индикатор шифрования доступен только через сервисный интерфейс, которого в Ubuntu Touch нет.',en:'This is early warning, not certainty: the ciphering indicator is reachable only through a diagnostic interface Ubuntu Touch does not expose.'}}
+   ]},
+  {k:'site', n:{ru:'Отказ площадки',en:'Site failure'}, ph:'vpn',
+   d:{ru:'Одна из двух площадок полностью недоступна.',en:'One of the two sites is completely unreachable.'},
+   st:[
+    {b:{ru:'Площадка А перестала отвечать',en:'Site A stops responding'},
+     s:{ru:'Питание, сеть, оператор — причина не важна. Каждый телефон уже держал второй туннель.',en:'Power, network, operator — the cause does not matter. Every handset already held a second tunnel.'}},
+    {b:{ru:'Трафик идёт на площадку Б',en:'Traffic moves to Site B'},
+     s:{ru:'Другое юрлицо, другая автономная система, другое волокно, другое здание.',en:'A different legal entity, a different autonomous system, different fibre, a different building.'}},
+    {b:{ru:'Связь не прерывается',en:'Comms do not break'},
+     s:{ru:'Разговоры переустанавливаются, чат догоняет очередь. Пользователь видит короткую паузу.',en:'Calls re-establish, chat catches up its queue. The user sees a brief pause.'}},
+    {b:{ru:'Это проверяется учением',en:'This is proven by exercise'},
+     s:{ru:'Отказ площадки — пункт приёмки, а не обещание. В Gold один раз в год, в Platinum дважды.',en:'A site failure is an acceptance item, not a promise. Once a year on Gold, twice on Platinum.'}}
+   ]},
+  {k:'ota', n:{ru:'Обновление 150 штук',en:'Updating 150 units'}, ph:'sec',
+   d:{ru:'Вышло обновление ОС или новая версия приложения.',en:'An OS update or a new app version is released.'},
+   st:[
+    {b:{ru:'Образ собирается у нас',en:'The image is built by us'},
+     s:{ru:'CI собирает образ, подписывает нашими GPG-ключами и публикует в наш канал.',en:'CI builds the image, signs it with our GPG keys and publishes it to our channel.'}},
+    {b:{ru:'Поэтапная раскатка по проценту',en:'Phased rollout by percentage'},
+     s:{ru:'Сначала 5% устройств, потом 25%, потом остальные. Проблема останавливает раскатку.',en:'First 5% of devices, then 25%, then the rest. A problem halts the rollout.'}},
+    {b:{ru:'Подпись проверяется в recovery',en:'Signature verified in recovery'},
+     s:{ru:'До загрузки системы. Неподписанный образ не установится физически.',en:'Before the system boots. An unsigned image physically will not install.'}},
+    {b:{ru:'Откат — переключением канала',en:'Rollback by switching channel'},
+     s:{ru:'Устройства возвращаются на предыдущую версию без участия пользователя.',en:'Devices return to the previous version with no user action.'}}
+   ]},
+  {k:'lost', n:{ru:'Телефон потерян',en:'Handset lost'}, ph:'lock',
+   d:{ru:'Устройство утрачено или изъято.',en:'A device is lost or seized.'},
+   st:[
+    {b:{ru:'Сертификат устройства отзывается',en:'The device certificate is revoked'},
+     s:{ru:'step-ca отзывает мгновенно. Туннели к обеим площадкам перестают устанавливаться.',en:'step-ca revokes immediately. Tunnels to both sites stop establishing.'}},
+    {b:{ru:'Учётная запись блокируется',en:'The account is locked'},
+     s:{ru:'Keycloak снимает доступ. Аппаратный ключ FIDO2 остаётся у владельца.',en:'Keycloak removes access. The FIDO2 hardware key stays with its owner.'}},
+    {b:{ru:'Крипто-стирание при следующем контакте',en:'Crypto-erase at next contact'},
+     s:{ru:'Удаляется ключ fscrypt. Данные становятся математически нечитаемы, перезапись не требуется.',en:'The fscrypt key is deleted. Data becomes mathematically unreadable; no overwrite needed.'}},
+    {b:{ru:'Если контакта нет — данные уже защищены',en:'If there is no contact — data is already protected'},
+     s:{ru:'Шифрование покоя работало всё время. Отсутствие связи не открывает устройство.',en:'Encryption at rest was in force the whole time. Losing contact does not open the device.'}}
+   ]},
+  {k:'dark', n:{ru:'Всё упало',en:'Everything is down'}, ph:'delta',
+   d:{ru:'Обе площадки недоступны одновременно.',en:'Both sites are unreachable at the same time.'},
+   st:[
+    {b:{ru:'Element и SIP недоступны',en:'Element and SIP are unavailable'},
+     s:{ru:'Оба канала зависят от нашей инфраструктуры, а её сейчас нет.',en:'Both channels depend on our infrastructure, and it is not there.'}},
+    {b:{ru:'Delta Chat продолжает работать',en:'Delta Chat keeps working'},
+     s:{ru:'PGP поверх обычной почты. Подойдёт любой почтовый сервер, включая публичный.',en:'PGP over ordinary email. Any mail server will do, including a public one.'}},
+    {b:{ru:'Заголовки скрыты, путей доставки несколько',en:'Headers protected, several delivery paths'},
+     s:{ru:'Содержание и тема зашифрованы. Метаданные минимизированы по RFC 9788.',en:'Content and subject are encrypted. Metadata is minimised per RFC 9788.'}},
+    {b:{ru:'Это третий рубеж, а не основной канал',en:'This is a third line, not the primary channel'},
+     s:{ru:'Медленнее и без группового видео. Но связь есть, и это главное.',en:'Slower and with no group video. But there is comms, and that is the point.'}}
+   ]}
+];
+
+/* ---------- security layers ---------- */
+const LAYERS = [
+  {l:'L7', c:'var(--violet)', t:{ru:'ЧЕЛОВЕК',en:'PEOPLE'},
+   d:{ru:'Вход только по аппаратному ключу FIDO2 плюс пароль. Роль определяет, что человек видит. Пароли как единственный фактор не используются вовсе.',en:'Login only with a FIDO2 hardware key plus a password. Role decides what a person sees. Passwords as a sole factor are never used.'},
+   p:{ru:'Журнал каждого входа и отказа в Loki · NIST 800-207',en:'Every login and refusal logged in Loki · NIST 800-207'}},
+  {l:'L6', c:'var(--indigo)', t:{ru:'ПРИЛОЖЕНИЕ',en:'APPLICATION'},
+   d:{ru:'У каждого приложения свой профиль AppArmor и подписанный click-пакет. Android-приложения живут в Waydroid без сервисов Google.',en:'Every app has its own AppArmor profile and a signed click package. Android apps live in Waydroid without Google services.'},
+   p:{ru:'Список одобренного хранится в Git · CISA SbD',en:'The approved list lives in Git · CISA SbD'}},
+  {l:'L5', c:'var(--cyan)', t:{ru:'ДАННЫЕ',en:'DATA'},
+   d:{ru:'fscrypt v2 на телефоне, шифрование дисков на площадках. Стирание устройства — это удаление ключа, а не перезапись файлов.',en:'fscrypt v2 on the handset, disk encryption at both sites. Wiping a device means deleting the key, not overwriting files.'},
+   p:{ru:'Крипто-стирание проверяется на приёмке · BSI TR-02102',en:'Crypto-erase tested at acceptance · BSI TR-02102'}},
+  {l:'L4', c:'var(--violet)', t:{ru:'ЛИЧНОСТЬ',en:'IDENTITY'},
+   d:{ru:'Keycloak как поставщик личности, step-ca как внутренний удостоверяющий центр, SPIFFE для сервисов. Сертификаты выдаются и отзываются автоматически.',en:'Keycloak as identity provider, step-ca as the internal CA, SPIFFE for workloads. Certificates are issued and revoked automatically.'},
+   p:{ru:'Срок жизни сертификата — часы, не годы · CSA CCM v4',en:'Certificate lifetime is hours, not years · CSA CCM v4'}},
+  {l:'L3', c:'var(--indigo)', t:{ru:'ТРАНСПОРТ',en:'TRANSPORT'},
+   d:{ru:'VLESS-Reality как основной канал, AmneziaWG как резерв, mTLS между сервисами. Открытый WireGuard и OpenVPN не используются.',en:'VLESS-Reality as primary, AmneziaWG as fallback, mTLS between services. Plain WireGuard and OpenVPN are never used.'},
+   p:{ru:'У площадок нет открытых портов управления · NIST 800-207',en:'Neither site exposes a management port · NIST 800-207'}},
+  {l:'L2', c:'var(--cyan)', t:{ru:'ИЗОЛЯЦИЯ',en:'ISOLATION'},
+   d:{ru:'Корень телефона только для чтения, изменяемое — в /userdata. LXC для драйверов и Android, Docker для наших сервисов.',en:'Handset root is read-only, writable state in /userdata. LXC for drivers and Android, Docker for our services.'},
+   p:{ru:'Изменения вручную технически невозможны · CISA SbD',en:'Manual changes are technically impossible · CISA SbD'}},
+  {l:'L1', c:'var(--violet)', t:{ru:'ПОСТАВКА',en:'SUPPLY CHAIN'},
+   d:{ru:'Образ ОС собираем и подписываем своими GPG-ключами. SBOM на каждую сборку, ansible-pull проверяет подпись коммита.',en:'We build and sign the OS image with our own GPG keys. An SBOM per build; ansible-pull verifies the commit signature.'},
+   p:{ru:'Подпись проверяется в recovery, до загрузки · BSI IT-Grundschutz',en:'Signature checked in recovery, before boot · BSI IT-Grundschutz'}},
+  {l:'L0', c:'var(--indigo)', t:{ru:'ДЕТЕКТ',en:'DETECTION'},
+   d:{ru:'Wazuh, Suricata и osquery на площадках и устройствах. Каждое событие уходит в Loki и OpenSearch.',en:'Wazuh, Suricata and osquery on sites and devices. Every event goes to Loki and OpenSearch.'},
+   p:{ru:'30 дней журналов, выгрузка по запросу · CSA CCM v4',en:'30 days of logs, exported on request · CSA CCM v4'}},
+  {l:'AI', c:'var(--mint)', t:{ru:'НАДЗОР',en:'OVERSIGHT'},
+   d:{ru:'Четыре модели поверх всех восьми слоёв: две пишут разбор события, две независимо проверяют. Автоматически применяется только действие из белого списка — изоляция устройства, отзыв сертификата, обрыв сессии.',en:'Four models across all eight layers: two write the incident analysis, two verify independently. Only whitelisted actions execute automatically — isolate a device, revoke a certificate, drop a session.'},
+   p:{ru:'Каждый вызов в журнале: модель, токены, цена · CISA SbD',en:'Every call logged: model, tokens, cost · CISA SbD'}}
+];
+
+/* =======================================================================
+   RENDER
+   ======================================================================= */
+const $  = (s,r=document)=>r.querySelector(s);
+const $$ = (s,r=document)=>[...r.querySelectorAll(s)];
+const esc = (x)=>String(x).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+let phoneK = 'home', scenK = 'call', scenStep = 0, scenTimer = null, nodeSel = null;
+
+function chrome(){
+  $('#confLbl').textContent = T({ru:'КОНФИДЕНЦИАЛЬНО',en:'CONFIDENTIAL'});
+  $('#sideNav').innerHTML = NAV.map((n,i)=>
+    `<button data-go="${n.id}" class="${$('#'+n.id).classList.contains('on')?'on':''}"><span class="n">0${i+1}</span>${esc(T(n))}</button>`).join('')
+    + `<div class="sidefoot">HERKOS<br>${T({ru:'Суверенная защищённая мобильная платформа',en:'Sovereign secure mobile platform'})}</div>`;
+  $('#tabBar').innerHTML = NAV.map(n=>
+    `<button data-go="${n.id}" class="${$('#'+n.id).classList.contains('on')?'on':''}">
+      <svg viewBox="0 0 24 24"><path d="${n.icon}"/></svg>${esc(T(n))}</button>`).join('');
+  $$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+}
+function go(id){
+  $$('.screen').forEach(s=>s.classList.toggle('on', s.id===id));
+  $$('[data-go]').forEach(b=>b.classList.toggle('on', b.dataset.go===id));
+  try{window.scrollTo({top:0,behavior:'instant'});}catch(e){}
+}
+
+/* ---- phone ---- */
+function phoneHTML(k){
+  const V = (key,inner)=>`<div class="pv ${k===key?'on':''}">${inner}</div>`;
+  const apps = [['El','Element','linear-gradient(140deg,#8B5CF6,#4F46E5)'],['Dc','Delta','linear-gradient(140deg,#22D3EE,#0891B2)'],
+    ['Ph','SIP','linear-gradient(140deg,#5FFFC2,#10B981)'],['Fl','Files','linear-gradient(140deg,#4F46E5,#312E81)'],
+    ['Yx','Taxi','linear-gradient(140deg,#FFB23A,#D97706)'],['Bk','Bank','linear-gradient(140deg,#22D3EE,#4F46E5)'],
+    ['Tg','Msg','linear-gradient(140deg,#38BDF8,#0369A1)'],['St','Store','linear-gradient(140deg,#8B5CF6,#DB2777)']];
+  return `
+  <div class="notch"></div>
+  <div class="pscreen">
+    <div class="pstat"><span>09:41</span><span class="r"><span class="dot c"></span>HERKOS<span>▮▮▮</span></span></div>
+    <div class="pbody">
+      ${V('lock',`<div class="lock"><div class="lockic">🔒</div>
+        <div><div class="ptitle">${T({ru:'Данные зашифрованы',en:'Data encrypted'})}</div>
+        <div class="psub">fscrypt v2 · ${T({ru:'ключ в аппаратном хранилище',en:'key in hardware store'})}</div></div>
+        <div class="e2e"><span class="dot"></span>${T({ru:'Разблокировка: ключ FIDO2 + PIN',en:'Unlock: FIDO2 key + PIN'})}</div></div>`)}
+      ${V('home',`<div class="ptitle">${T({ru:'Рабочий стол',en:'Home'})}</div>
+        <div class="psub">Ubuntu Touch 24.04 · Lomiri</div>
+        <div class="applist">${apps.map(a=>`<div class="app"><div class="ic" style="background:${a[2]}">${a[0]}</div><div class="nm">${a[1]}</div></div>`).join('')}</div>`)}
+      ${V('el',`<div class="ptitle">Element</div>
+        <div class="e2e"><span class="dot"></span>${T({ru:'Сквозное шифрование включено',en:'End-to-end encrypted'})}</div>
+        <div class="chatline"><div class="bub">${T({ru:'Выезжаем в 14:00, маршрут прежний.',en:'Leaving at 14:00, same route.'})}</div></div>
+        <div class="chatline"><div class="bub me">${T({ru:'Принял. Файл по объекту отправил.',en:'Understood. Site file sent.'})}</div></div>
+        <div class="chatline"><div class="bub">📎 site-plan.pdf · 2.4 MB</div></div>
+        <div class="chatline"><div class="bub me">${T({ru:'Соберёмся голосом через 5 минут?',en:'Voice call in 5 minutes?'})}</div></div>`)}
+      ${V('call',`<div class="callface">
+        <div class="avat">ГК</div>
+        <div><div class="ptitle">${T({ru:'Групповой звонок',en:'Group call'})}</div>
+        <div class="psub">4 ${T({ru:'участника · 03:17',en:'participants · 03:17'})}</div></div>
+        <div class="wave">${Array.from({length:13},(_,i)=>`<i style="animation-delay:${i*0.07}s"></i>`).join('')}</div>
+        <div class="e2e"><span class="dot"></span>Element Call · LiveKit SFU · E2EE</div></div>`)}
+      ${V('delta',`<div class="ptitle">Delta Chat</div>
+        <div class="e2e"><span class="dot a"></span>${T({ru:'Аварийный режим · без наших серверов',en:'Fallback mode · no servers of ours'})}</div>
+        <div class="chatline"><div class="bub">${T({ru:'Площадки недоступны. Работаем здесь.',en:'Sites unreachable. Working here.'})}</div></div>
+        <div class="chatline"><div class="bub me">${T({ru:'Принял. PGP поверх почты.',en:'Understood. PGP over email.'})}</div></div>
+        <div class="prow" style="margin-top:9px"><span class="k">${T({ru:'Заголовки',en:'Headers'})}</span><span class="v" style="color:var(--mint)">${T({ru:'скрыты',en:'protected'})}</span></div>
+        <div class="prow"><span class="k">${T({ru:'Путей доставки',en:'Delivery paths'})}</span><span class="v" style="color:var(--mint)">3</span></div>`)}
+      ${V('apps',`<div class="ptitle">Waydroid</div>
+        <div class="psub">LXC · LineageOS · ${T({ru:'без сервисов Google',en:'no Google services'})}</div>
+        <div class="applist">${apps.slice(4).concat(apps.slice(0,2)).map(a=>`<div class="app"><div class="ic" style="background:${a[2]}">${a[0]}</div><div class="nm">${a[1]}</div></div>`).join('')}</div>
+        <div class="e2e" style="margin-top:11px"><span class="dot a"></span>${T({ru:'Контейнер не видит рабочую зону',en:'Container cannot see the work zone'})}</div>`)}
+      ${V('vpn',`<div class="ptitle">${T({ru:'Транспорт',en:'Transport'})}</div>
+        <div class="psub">${T({ru:'Два туннеля одновременно',en:'Two tunnels at once'})}</div>
+        <div class="prow"><span class="k">VLESS-Reality :443</span><span class="v" style="color:var(--mint)">${T({ru:'активен',en:'active'})}</span></div>
+        <div class="prow"><span class="k">AmneziaWG</span><span class="v" style="color:var(--muted)">${T({ru:'резерв',en:'standby'})}</span></div>
+        <div class="prow"><span class="k">wstunnel TCP-443</span><span class="v" style="color:var(--muted)">${T({ru:'резерв',en:'standby'})}</span></div>
+        <div class="prow"><span class="k">${T({ru:'Площадка А',en:'Site A'})}</span><span class="v" style="color:var(--mint)">18 ms</span></div>
+        <div class="prow"><span class="k">${T({ru:'Площадка Б',en:'Site B'})}</span><span class="v" style="color:var(--mint)">24 ms</span></div>`)}
+      ${V('sec',`<div class="ptitle">${T({ru:'Состояние',en:'Posture'})}</div>
+        <div class="psub">Fleet + osquery · ansible-pull</div>
+        <div class="prow"><span class="k">${T({ru:'Версия образа',en:'Image version'})}</span><span class="v" style="color:var(--cyan)">24.04-1.2 / s4b-14</span></div>
+        <div class="prow"><span class="k">${T({ru:'Подпись образа',en:'Image signature'})}</span><span class="v" style="color:var(--mint)">OK</span></div>
+        <div class="prow"><span class="k">${T({ru:'Шифрование данных',en:'Data encryption'})}</span><span class="v" style="color:var(--mint)">fscrypt v2</span></div>
+        <div class="prow"><span class="k">${T({ru:'Сотовая сеть',en:'Cellular'})}</span><span class="v" style="color:var(--mint)">LTE · ${T({ru:'норма',en:'normal'})}</span></div>
+        <div class="prow"><span class="k">${T({ru:'Последняя сверка',en:'Last check-in'})}</span><span class="v">2 ${T({ru:'мин назад',en:'min ago'})}</span></div>`)}
+    </div>
+  </div>`;
+}
+
+/* ---- screens ---- */
+function rOverview(){
+  const stats=[[`150`,{ru:'защищённых телефонов',en:'secure handsets'}],[`2`,{ru:'независимые площадки',en:'independent sites'}],
+               [`3`,{ru:'канала связи',en:'comms channels'}],[`4`,{ru:'AI-модели в цепочке',en:'AI models in the chain'}]];
+  const cards=[
+    {t:{ru:'Открытый стек',en:'An open stack'},d:{ru:'Ubuntu Touch, Matrix, Asterisk, LiveKit, Wazuh, vLLM. Вы можете прочитать каждую строку, нанять кого угодно другого и уйти без потери платформы.',en:'Ubuntu Touch, Matrix, Asterisk, LiveKit, Wazuh, vLLM. You can read every line, hire anyone else and walk away without losing the platform.'}},
+    {t:{ru:'Данные не покидают страну',en:'Data never leaves the country'},d:{ru:'Обе площадки в вашей юрисдикции, ключи шифрования ваши, AI можно поставить на своё железо. Локализация выполняется конструкцией.',en:'Both sites in your jurisdiction, the encryption keys are yours, the AI can sit on your own hardware. Localisation is satisfied by design.'}},
+    {t:{ru:'Это прецедент, а не эксперимент',en:'Precedent, not an experiment'},d:{ru:'Тот же Matrix выбрали Бундесвер (100 000 пользователей), Франция (Tchap, 300 000) и NATO ACT — именно ради суверенитета.',en:'The same Matrix was chosen by the Bundeswehr (100,000 users), France (Tchap, 300,000) and NATO ACT — precisely for sovereignty.'}}
+  ];
+  $('#s-over').innerHTML=`
+    <div class="kick">${T({ru:'HERKOS · суверенная защищённая мобильная платформа · 150 мест',en:'HERKOS · sovereign secure mobile platform · 150 seats'})}</div>
+    <h1 class="big">${T({ru:'Телефон, которому<br>можно доверять.',en:'A phone you can<br>actually trust.'})}</h1>
+    <p class="lead">${T({ru:'150 телефонов на открытой ОС · связь, которую нельзя прослушать · две площадки в вашей юрисдикции · данные не покидают страну.',en:'150 handsets on an open OS · communications that cannot be intercepted · two sites in your jurisdiction · data never leaves the country.'})}</p>
+    <div class="grid g4">${stats.map(s=>`<div class="card stat"><div class="v">${s[0]}</div><div class="l">${esc(T(s[1]))}</div></div>`).join('')}</div>
+    <div class="sect"><div class="grid g3">${cards.map(c=>`<div class="card tint"><h3 style="font-size:15px;margin-bottom:7px">${esc(T(c.t))}</h3><p style="font-size:12.5px;color:var(--muted)">${esc(T(c.d))}</p></div>`).join('')}</div></div>
+    <div class="sect"><div class="card" style="border-color:rgba(95,255,194,.3);background:linear-gradient(150deg,rgba(95,255,194,.08),rgba(18,26,43,.9))">
+      <div class="tag" style="color:var(--mint);margin-bottom:8px">${T({ru:'ОТКУДА ИМЯ',en:'WHERE THE NAME COMES FROM'})}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
+        <div style="flex:1;min-width:230px">
+          <div style="font-family:'Unbounded';font-weight:900;font-size:clamp(24px,6vw,38px);letter-spacing:.01em">HERKOS</div>
+          <div class="mono" style="color:var(--mint);font-size:13px;margin:4px 0 10px">ἕρκος ὀδόντων</div>
+          <p style="font-size:13px;color:var(--muted)">${T({
+            ru:'У Гомера это «ограда зубов» — преграда, которая не выпускает сказанное наружу. Одна из самых старых метафор защищённой речи в европейской литературе. Само слово ἕρκος означает ограду, вал, оборонительный рубеж вокруг того, что нужно сберечь.',
+            en:'In Homer this is the “fence of the teeth” — the barrier that keeps what is said from escaping. One of the oldest metaphors for guarded speech in European literature. The word ἕρκος itself means a fence, a rampart, a defensive line around what must be kept.'})}</p>
+        </div>
+        <div style="flex:1;min-width:230px">
+          <div class="tag" style="color:var(--cyan);margin-bottom:7px">${T({ru:'ПОЧЕМУ ЭТО ИМЯ',en:'WHY THIS NAME'})}</div>
+          <p style="font-size:12.5px;color:var(--muted);margin-bottom:9px">${T({
+            ru:'Платформа продаёт ровно это: слова, которые не выходят за пределы круга. Не «щит» и не «крепость» — эти образы заняты десятками вендоров. Ограда речи точнее описывает то, что здесь построено.',
+            en:'The platform sells exactly this: words that do not leave the circle. Not a “shield” and not a “fortress” — those images are taken by dozens of vendors. The fence of speech describes what is built here more precisely.'})}</p>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            <span class="pill">${T({ru:'нет одноимённых компаний',en:'no company of this name'})}</span>
+            <span class="pill">${T({ru:'нет вредоносного ПО с таким именем',en:'no malware of this name'})}</span>
+            <span class="pill">${T({ru:'нет товарного знака в США',en:'no US trademark'})}</span>
+          </div>
+        </div>
+      </div>
+    </div></div>
+    <div class="note" style="margin-bottom:12px"><b>${T({ru:'ПО ИМЕНИ — ЧЕСТНО',en:'ON THE NAME — STRAIGHT TALK'})}</b>
+      ${T({ru:'Проверено: ни одной компании в ИТ, безопасности, телекоме или обороне, ни одного семейства вредоносного ПО в Malpedia, ноль товарных знаков США. Не проверено: реестры EUIPO и WIPO — перед регистрацией нужен платный поиск по классам 9, 38 и 42. Есть один открытый проект на GitHub с 17 звёздами и турецкое слово herkes («все»), отличающееся одной гласной.',
+           en:'Verified: no company in IT, security, telecom or defence; no malware family in Malpedia; zero US trademarks. Not verified: EUIPO and WIPO registers — a paid clearance search in classes 9, 38 and 42 is needed before filing. There is one GitHub project with 17 stars, and the Turkish word herkes (“everyone”) differs by a single vowel.'})}</div>
+    <div class="note ok"><b>${T({ru:'КАК ЧИТАТЬ ЭТОТ ДОКУМЕНТ',en:'HOW TO READ THIS'})}</b>
+      ${T({ru:'Шесть разделов слева. «Устройство» — интерактивный макет телефона. «Схема» — как всё связано, узлы кликабельны. «Сценарии» — что происходит при звонке, блокировке канала, отказе площадки и потере телефона.',
+           en:'Six sections on the left. “Device” is an interactive handset mock-up. “Blueprint” shows how everything connects — the nodes are clickable. “Scenarios” walks through a call, a blocked channel, a site failure and a lost handset.'})}</div>`;
+}
+
+function rDevice(){
+  const cur = PHONE.find(p=>p.k===phoneK) || PHONE[1];
+  $('#s-dev').innerHTML=`
+    <div class="kick">${T({ru:'Устройство · что запускается на телефоне',en:'The device · what runs on the handset'})}</div>
+    <h2 class="sec">${T({ru:'Полноценный Linux в кармане.',en:'A full Linux in your pocket.'})}</h2>
+    <p class="lead">${T({ru:'Ubuntu Touch 24.04 — это Ubuntu. Значит snap, Docker, apt и контейнеры работают на телефоне так же, как на сервере. Выберите экран, чтобы посмотреть.',en:'Ubuntu Touch 24.04 is Ubuntu. Which means snap, Docker, apt and containers behave on the handset exactly as they do on a server. Pick a screen to explore.'})}</p>
+    <div class="pchips">${PHONE.map(p=>`<button class="pchip ${p.k===phoneK?'on':''}" data-ph="${p.k}">${esc(T(p))}</button>`).join('')}</div>
+    <div class="phonewrap" style="margin-top:14px">
+      <div class="phone" id="phoneBox">${phoneHTML(phoneK)}</div>
+      <div class="pexp">
+        <h4>${esc(T(cur.h))}</h4><p>${esc(T(cur.p))}</p>
+        <div class="lay">${cur.lay.map(x=>`<span class="pill">${esc(x)}</span>`).join('')}</div>
+        <hr class="hr" style="margin:14px 0">
+        <div class="tag" style="color:var(--cyan);margin-bottom:8px">${T({ru:'ПЯТЬ СЛОЁВ УСТРОЙСТВА',en:'FIVE DEVICE LAYERS'})}</div>
+        ${[[{ru:'Приложения',en:'Applications'},'Waydroid · Libertine · click'],
+           [{ru:'Контейнеры',en:'Containers'},'snap + Docker'],
+           [{ru:'Lomiri + AppArmor',en:'Lomiri + AppArmor'},{ru:'профиль на каждое приложение',en:'a profile per application'}],
+           [{ru:'LXC / Halium',en:'LXC / Halium'},{ru:'драйверы Android изолированы',en:'Android drivers isolated'}],
+           [{ru:'Ядро + fscrypt v2',en:'Kernel + fscrypt v2'},{ru:'шифрование данных · overlayfs',en:'data encryption · overlayfs'}]]
+          .map((r,i)=>`<div class="prow" style="background:${i===4?'rgba(139,92,246,.18)':'var(--card)'}">
+            <span class="k" style="font-size:11px;font-weight:700">${esc(T(r[0]))}</span>
+            <span class="v" style="color:var(--muted)">${esc(typeof r[1]==='string'?r[1]:T(r[1]))}</span></div>`).join('')}
+      </div>
+    </div>
+    <div class="note" style="margin-top:18px"><b>${T({ru:'ГДЕ ВЗЯТЬ 150 УСТРОЙСТВ',en:'WHERE 150 HANDSETS COME FROM'})}</b>
+      ${T({ru:'Список поддерживаемых UBports моделей узкий и в локальной рознице обычно отсутствует. Три варианта: купить текущую модель на месте и профинансировать порт (+€15–40 тыс., 4–9 мес.), взять модель с готовым портом на вторичном рынке, либо ввезти Volla Quintus с предустановленной ОС.',
+           en:'The UBports supported list is narrow and rarely present in local retail. Three options: buy a current model locally and fund a port (+€15–40k, 4–9 months), source a model with an existing port second-hand, or import a Volla Quintus with the OS preinstalled.'})}</div>`;
+  $$('[data-ph]').forEach(b=>b.onclick=()=>{phoneK=b.dataset.ph;rDevice();});
+}
+
+function nodeCard(n,idx,tier){
+  const t = typeof n.t==='string'?n.t:T(n.t);
+  return `<button class="node ${nodeSel===tier+'-'+idx?'sel':''}" data-node="${tier}-${idx}">
+    <div class="nt">${esc(t)}</div><div class="nd">${esc(T(n.d))}</div></button>`;
+}
+function rArch(){
+  const flow = `<div class="flow"><div class="ln"></div><div class="pk"></div><div class="pk" style="animation-delay:.7s"></div><div class="pk" style="animation-delay:1.4s"></div></div>`;
+  let html = `
+    <div class="kick">${T({ru:'Архитектура платформы · общая схема',en:'Platform architecture · the whole picture'})}</div>
+    <h2 class="sec">${T({ru:'Как это собрано целиком.',en:'How the whole thing fits together.'})}</h2>
+    <p class="lead">${T({ru:'Четыре плоскости: устройства, транспорт, две площадки, контур управления. Нажмите на любой блок — откроется подробность.',en:'Four planes: devices, transport, two sites, the management loop. Tap any block for detail.'})}</p>`;
+  ARCH.tiers.forEach((tr,ti)=>{
+    html += `<div class="tier"><div class="tierhd"><span class="bad" style="background:${tr.col}">${esc(T(tr.t))}</span><span class="cap">${esc(T(tr.c))}</span></div>
+      <div class="nodes">${tr.nodes.map((n,i)=>nodeCard(n,i,'t'+ti)).join('')}</div></div>${flow}`;
+  });
+  html += `<div class="tier"><div class="tierhd"><span class="bad" style="background:#3730A3">${T({ru:'ПЛОЩАДКИ',en:'SITES'})}</span><span class="cap">${T({ru:'активная-активная пара',en:'active-active pair'})}</span></div>
+    <div class="sitegrid">${ARCH.sites.map(s=>`<div class="site"><h5>${esc(T(s.n))}</h5><div class="svcs">${s.s.map(x=>`<div class="svc">${esc(x)}</div>`).join('')}</div></div>`).join('')}</div></div>${flow}`;
+  html += `<div class="tier"><div class="tierhd"><span class="bad" style="background:${ARCH.mgmt.col};color:#04121A">${esc(T(ARCH.mgmt.t))}</span></div>
+    <div class="nodes">${ARCH.mgmt.nodes.map((n,i)=>nodeCard(n,i,'m')).join('')}</div></div>`;
+  html += `<div id="ndetail"></div>
+    <div class="note ok" style="margin-top:18px"><b>${T({ru:'КЛЮЧЕВОЕ',en:'THE KEY POINT'})}</b>
+      ${T({ru:'Всё, что ниже транспорта, дублировано на две площадки. Контур управления — единственный способ закрепить настройку на телефоне, потому что корень только для чтения.',
+           en:'Everything below transport is duplicated across both sites. The management loop is the only way to make a setting stick on the handset, because root is read-only.'})}</div>`;
+  $('#s-arch').innerHTML = html;
+  $$('[data-node]').forEach(b=>b.onclick=()=>{ nodeSel = (nodeSel===b.dataset.node? null : b.dataset.node); rArch(); if(nodeSel) $('#ndetail')?.scrollIntoView?.({behavior:'smooth',block:'center'}); });
+  if(nodeSel){
+    const [tk,ix]=nodeSel.split('-');
+    const n = tk==='m' ? ARCH.mgmt.nodes[+ix] : ARCH.tiers[+tk.slice(1)].nodes[+ix];
+    if(n) $('#ndetail').innerHTML = `<div class="detail"><h4>${esc(typeof n.t==='string'?n.t:T(n.t))}</h4>
+      <p>${esc(T(n.long))}</p><ul>${T(n.li).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
+  }
+}
+
+function rFlow(){
+  const sc = SCEN.find(s=>s.k===scenK) || SCEN[0];
+  $('#s-flow').innerHTML=`
+    <div class="kick">${T({ru:'Сценарии · что происходит на самом деле',en:'Scenarios · what actually happens'})}</div>
+    <h2 class="sec">${T({ru:'Семь ситуаций, шаг за шагом.',en:'Seven situations, step by step.'})}</h2>
+    <p class="lead">${T({ru:'Выберите сценарий и нажмите «Проиграть». Макет телефона слева показывает, что видит пользователь.',en:'Pick a scenario and press Play. The handset on the left shows what the user sees.'})}</p>
+    <div class="scchips">${SCEN.map(s=>`<button class="pchip ${s.k===scenK?'on':''}" data-sc="${s.k}">${esc(T(s.n))}</button>`).join('')}</div>
+    <div class="phonewrap" style="margin-top:14px;align-items:flex-start">
+      <div class="phone">${phoneHTML(sc.ph)}</div>
+      <div style="flex:1;width:100%;max-width:560px">
+        <div class="card" style="margin-bottom:10px"><div class="tag" style="color:var(--violet);margin-bottom:5px">${esc(T(sc.n))}</div>
+          <div style="font-size:13px;color:var(--muted)">${esc(T(sc.d))}</div></div>
+        <div class="steps" id="stepBox">${sc.st.map((s,i)=>`<div class="step ${i<=scenStep?'on':''}"><div class="sn">${i+1}</div>
+          <div class="stx"><b>${esc(T(s.b))}</b><span>${esc(T(s.s))}</span></div></div>`).join('')}</div>
+        <div class="playbar"><button class="btn" id="playBtn">${T({ru:'Проиграть',en:'Play'})}</button>
+          <button class="btn gh" id="resetBtn">${T({ru:'Сброс',en:'Reset'})}</button>
+          <span class="mono" style="font-size:11px;color:var(--dim)">${scenStep+1} / ${sc.st.length}</span></div>
+      </div>
+    </div>`;
+  $$('[data-sc]').forEach(b=>b.onclick=()=>{clearInterval(scenTimer);scenK=b.dataset.sc;scenStep=0;rFlow();});
+  $('#playBtn').onclick=()=>{ clearInterval(scenTimer); scenStep=0; rFlow();
+    scenTimer=setInterval(()=>{ scenStep++; if(scenStep>=sc.st.length){clearInterval(scenTimer);scenStep=sc.st.length-1;} paintSteps(); },1350); };
+  $('#resetBtn').onclick=()=>{clearInterval(scenTimer);scenStep=0;rFlow();};
+}
+function paintSteps(){ $$('#stepBox .step').forEach((el,i)=>el.classList.toggle('on', i<=scenStep));
+  const c=$('.playbar .mono'); if(c) c.textContent=`${scenStep+1} / ${(SCEN.find(s=>s.k===scenK)||SCEN[0]).st.length}`; }
+
+let openL = 0;
+function rSec(){
+  $('#s-sec').innerHTML=`
+    <div class="kick">${T({ru:'Безопасность · secure by design',en:'Security · secure by design'})}</div>
+    <h2 class="sec">${T({ru:'Восемь слоёв и AI поверх них.',en:'Eight layers, with AI on top.'})}</h2>
+    <p class="lead">${T({ru:'Каждый слой закрывает свой класс атак и каждый — проверяем. Ни один слой не держит систему один: уберите любой — платформа деградирует, но не открывается.',en:'Every layer closes its own class of attack and every layer is testable. No single layer holds the system up: remove any one and the platform degrades, but it does not open.'})}</p>
+    <div class="lay">${LAYERS.map((l,i)=>`
+      <div class="lrow ${i===openL?'op':''}">
+        <button class="lhd" data-lay="${i}"><span class="lb" style="background:${l.c};color:${l.c==='var(--mint)'||l.c==='var(--cyan)'?'#04121A':'#fff'}">${l.l}</span>
+          <span class="lt">${esc(T(l.t))}</span><span class="ar">▾</span></button>
+        <div class="lbd" style="max-height:${i===openL?'260px':'0'}"><div class="in">${esc(T(l.d))}<div class="pf">${esc(T(l.p))}</div></div></div>
+      </div>`).join('')}</div>
+    <div class="note ok" style="margin-top:18px"><b>${T({ru:'ГРАНИЦА ЧЕСТНОСТИ',en:'THE LIMIT OF THE CLAIM'})}</b>
+      ${T({ru:'Гарантированно опознать ложную базовую станцию с телефона нельзя: индикатор шифрования и список соседних сот доступны только через сервисный интерфейс, которого в Ubuntu Touch нет. Наш детектор — раннее предупреждение, не гарантия.',
+           en:'A false base station cannot be identified with certainty from the handset: the ciphering indicator and neighbour-cell list are reachable only through a diagnostic interface Ubuntu Touch does not expose. Our detector is early warning, not certainty.'})}</div>`;
+  $$('[data-lay]').forEach(b=>b.onclick=()=>{ openL = (openL===+b.dataset.lay? -1 : +b.dataset.lay); rSec(); });
+}
+
+function rEcon(){
+  const nrc=[[{ru:'Устройства ×150',en:'Devices ×150'},'€107 000 – 108 000'],
+             [{ru:'Ввоз — если применимо',en:'Import — if applicable'},'€0 – 20 000'],
+             [{ru:'Внедрение, 93–132 чел.-дня',en:'Implementation, 93–132 person-days'},'€186 000 – 264 000']];
+  const mrc=[[{ru:'VPS, две площадки',en:'VPS, two sites'},'$1 900 – 2 400'],
+             [{ru:'Порт 1 Гбит/с ×2',en:'1 Gbps port ×2'},'$5 660'],
+             [{ru:'или только локальный обмен',en:'or local exchange only'},'$1 340'],
+             [{ru:'AI-инференс',en:'AI inference'},'$50 – 200']];
+  const ph=[['Ф0',{ru:'Пилот · 10 устройств',en:'Pilot · 10 devices'},'4'],['Ф1',{ru:'Платформа · 2 площадки',en:'Platform · 2 sites'},'6'],
+            ['Ф2',{ru:'Образ ОС · MDM · AI',en:'OS image · MDM · AI'},'8'],['Ф3',{ru:'Развёртывание 150 шт.',en:'Rollout of 150 units'},'6'],
+            ['Ф4',{ru:'Приёмка и аудит',en:'Acceptance and audit'},'4']];
+  const sla=[['SILVER','7 %','≈ €23 000',{ru:'09:00–18:00, Пн–Пт · Sev1 4 ч',en:'09:00–18:00 Mon–Fri · Sev1 4 h'}],
+             ['GOLD','10 %','≈ €33 000',{ru:'24×7 · Sev1 1 ч · учение раз в год',en:'24×7 · Sev1 1 h · exercise yearly'}],
+             ['PLATINUM','15 %','≈ €49 000',{ru:'24×7 · Sev1 15 мин · выделенный инженер',en:'24×7 · Sev1 15 min · named engineer'}]];
+  $('#s-econ').innerHTML=`
+    <div class="kick">${T({ru:'Экономика · NRC · MRC · сроки',en:'Economics · NRC · MRC · timeline'})}</div>
+    <h2 class="sec">${T({ru:'Что это стоит и когда заработает.',en:'What it costs and when it goes live.'})}</h2>
+    <p class="lead">${T({ru:'150 телефонов, две площадки. Точность ±30%, окончательные цифры — после пилота.',en:'150 handsets, two sites. Accuracy ±30%; final figures follow the pilot.'})}</p>
+    <div class="grid g2">
+      <div class="card"><div class="tag" style="color:var(--cyan);margin-bottom:9px">NRC · ${T({ru:'ЕДИНОРАЗОВО',en:'ONE-OFF'})}</div>
+        <table class="tbl">${nrc.map(r=>`<tr><td>${esc(T(r[0]))}</td><td>${r[1]}</td></tr>`).join('')}</table>
+        <div class="card tint" style="margin-top:10px;text-align:center;padding:11px"><span class="mono" style="font-size:12.5px;font-weight:700">${T({ru:'ИТОГО',en:'TOTAL'})} €293 000 – 392 000</span></div></div>
+      <div class="card"><div class="tag" style="color:var(--cyan);margin-bottom:9px">MRC · ${T({ru:'ЕЖЕМЕСЯЧНО',en:'MONTHLY'})}</div>
+        <table class="tbl">${mrc.map(r=>`<tr><td>${esc(T(r[0]))}</td><td>${r[1]}</td></tr>`).join('')}</table>
+        <div class="card tint" style="margin-top:10px;text-align:center;padding:11px"><span class="mono" style="font-size:12.5px;font-weight:700">${T({ru:'ИТОГО',en:'TOTAL'})} $3 290 – 8 260</span></div></div>
+    </div>
+    <div class="sect"><div class="tag" style="color:var(--violet);margin-bottom:10px">${T({ru:'СРОКИ · 28 НЕДЕЛЬ',en:'TIMELINE · 28 WEEKS'})}</div>
+      <div class="grid g3">${ph.map(p=>`<div class="card" style="padding:12px"><div class="mono" style="color:var(--violet);font-weight:700;font-size:12px">${p[0]} · ${p[2]} ${T({ru:'нед',en:'wks'})}</div>
+        <div style="font-size:12.5px;margin-top:4px">${esc(T(p[1]))}</div></div>`).join('')}</div></div>
+    <div class="sect"><div class="tag" style="color:var(--violet);margin-bottom:10px">${T({ru:'ПОДДЕРЖКА · % ОТ NRC В ГОД',en:'SUPPORT · % OF NRC PER YEAR'})}</div>
+      <div class="grid g3">${sla.map(s=>`<div class="card"><div class="mono" style="font-size:13px;font-weight:700;color:var(--violet)">${s[0]}</div>
+        <div style="font-family:'Unbounded';font-weight:800;font-size:17px;margin:5px 0">${s[2]}</div>
+        <div style="font-size:11px;color:var(--dim);margin-bottom:5px">${s[1]} ${T({ru:'от NRC',en:'of NRC'})}</div>
+        <div style="font-size:11.5px;color:var(--muted)">${esc(T(s[3]))}</div></div>`).join('')}</div></div>
+    <div class="note"><b>${T({ru:'НЕ ВХОДИТ',en:'NOT INCLUDED'})}</b>
+      ${T({ru:'Доработки и новые функции считаются отдельно и согласуются до начала работ: 1 день разработчика — €2 000. Та же ставка, что и в проекте.',en:'Change requests and new features are quoted separately and agreed before work starts: one developer day is €2,000. The same rate as in the project.'})}</div>`;
+}
+
+function renderAll(){ chrome(); rOverview(); rDevice(); rArch(); rFlow(); rSec(); rEcon(); }
+$$('.lang button').forEach(b=>b.onclick=()=>{
+  LANG=b.dataset.l; document.documentElement.lang=LANG;
+  $$('.lang button').forEach(x=>x.classList.toggle('on',x===b));
+  const cur=$$('.screen').find(s=>s.classList.contains('on'))?.id||'s-over';
+  renderAll(); go(cur);
+});
+renderAll();
+</script>
+</body>
+</html>
